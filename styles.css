@@ -104,6 +104,23 @@ body {
       #000004 57%, #01030f 66%, #03081f 74%, #050b28 84%, #0a1440 100%);
 }
 
+/* лунный свет и тёплый airglow у горизонта */
+.moonlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(24% 15% at 14% 12%, rgba(196, 219, 244, .18), rgba(0, 0, 8, 0) 72%),
+    radial-gradient(70% 26% at 62% 58%, rgba(150, 186, 232, .08), rgba(0, 0, 8, 0) 72%),
+    linear-gradient(100deg, rgba(120, 155, 200, .06) 0, transparent 45%);
+  animation: moon-breathe 18s ease-in-out infinite;
+}
+@keyframes moon-breathe {
+  0%, 100% { opacity: .8; }
+  50% { opacity: 1; }
+}
+
 #scene {
   position: absolute;
   inset: 0;
@@ -131,6 +148,19 @@ body {
     radial-gradient(118% 86% at 50% 42%, transparent 34%, rgba(0, 0, 6, .7) 100%),
     linear-gradient(180deg, rgba(0, 0, 6, .5) 0, transparent 22%);
 }
+
+/* очень мягкая тональная grading: холодный верх, тёплый низ кадра */
+.tone {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  opacity: .16;
+  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(55% 38% at 22% 18%, rgba(214, 236, 250, .6), transparent 70%),
+    radial-gradient(90% 45% at 66% 96%, rgba(130, 165, 215, .5), transparent 72%);
+}
 .grain {
   position: absolute;
   inset: -20%;
@@ -147,6 +177,33 @@ body {
   50% { transform: translate(1.5%, -2%); }
   75% { transform: translate(-1%, -1%); }
   100% { transform: translate(0, 0); }
+}
+
+/* ---------- лунный свет: облака, сосульки, тёплые лужи на снегу ---------- */
+
+#moon { filter: drop-shadow(0 0 16px rgba(214, 233, 248, .32)); }
+.cirrus { animation: cirrus-drift 120s ease-in-out infinite alternate; }
+.c2 { animation-duration: 170s; animation-delay: -42s; }
+.c3 { animation-duration: 96s; animation-delay: -21s; }
+@keyframes cirrus-drift {
+  0%   { transform: translateX(-70px); opacity: .6; }
+  100% { transform: translateX(110px); opacity: 1; }
+}
+
+.icicles path { animation: glint 12s ease-in-out infinite; }
+.icicles path:nth-child(2n) { animation-delay: -4s; }
+.icicles path:nth-child(3n) { animation-delay: -7s; }
+@keyframes glint {
+  0%, 100% { opacity: .32; }
+  50% { opacity: .62; }
+}
+
+.pool { animation: flicker 6s infinite; pointer-events: none; }
+
+.glint { animation: glint-tw var(--d, 7s) ease-in-out infinite; }
+@keyframes glint-tw {
+  0%, 100% { opacity: .1; }
+  50% { opacity: .85; }
 }
 
 /* ---------- отсчёт ---------- */
@@ -218,7 +275,12 @@ body {
 
 /* ---------- окна: горят неровно, за стеклом кто-то ходит ---------- */
 
-.lit { animation: flicker 6s infinite; transition: opacity .35s; cursor: pointer; }
+.lit {
+  animation: flicker 6s infinite;
+  transition: opacity .35s;
+  cursor: pointer;
+  filter: drop-shadow(0 0 6px rgba(238, 180, 95, .3));
+}
 @keyframes flicker {
   0%, 100% { opacity: .93; }
   18% { opacity: .8; }
@@ -272,6 +334,7 @@ body {
 
 .smoke {
   opacity: 0;
+  filter: blur(1.6px);
   transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: smoke 14s ease-in-out infinite;

@@ -43,36 +43,41 @@
       var f1 = (i + 1) / tiers;
       var topY = gy - h + h * 0.86 * (i / tiers);
       var th = (h * 0.86 / tiers) * 1.34;
-      var hw = w * (0.14 + 0.86 * f1) * rr(0.94, 1.06);
+      var hw = w * (0.14 + 0.86 * f1) * rr(0.9, 1.12);
       var yb = topY + th;
-      var droop = hw * 0.1;
+      var droop = hw * 0.12;
       var sc = h > 70 ? 4 : 3;
 
       var d = 'M' + x.toFixed(1) + ',' + topY.toFixed(1);
-      d += ' Q' + (x + hw * 0.34).toFixed(1) + ',' + (topY + th * 0.4).toFixed(1) +
+      d += ' Q' + (x + hw * 0.34).toFixed(1) + ',' + (topY + th * 0.42).toFixed(1) +
         ' ' + (x + hw).toFixed(1) + ',' + (yb + droop).toFixed(1);
       for (var j = 1; j <= sc; j++) {
         var xj = x + hw - j * (2 * hw / sc);
         var xm = xj + hw / sc;
-        var yEnd = yb + (j === sc ? droop : 0);
-        d += ' Q' + xm.toFixed(1) + ',' + (yb + hw * 0.15).toFixed(1) + ' ' + xj.toFixed(1) + ',' + yEnd.toFixed(1);
+        var yEnd = yb + (j === sc ? droop : 0) + rr(-1.2, 1.2);
+        d += ' Q' + xm.toFixed(1) + ',' + (yb + hw * 0.16).toFixed(1) + ' ' + xj.toFixed(1) + ',' + yEnd.toFixed(1);
       }
-      d += ' Q' + (x - hw * 0.34).toFixed(1) + ',' + (topY + th * 0.4).toFixed(1) +
+      d += ' Q' + (x - hw * 0.34).toFixed(1) + ',' + (topY + th * 0.42).toFixed(1) +
         ' ' + x.toFixed(1) + ',' + topY.toFixed(1) + ' Z';
       s += '<path d="' + d + '" fill="' + dark + '"/>';
 
-      var hw2 = hw * (h > 70 ? 0.5 : 0.56);
-      var yb2 = topY + th * 0.42;
-      var d2 = 'M' + x.toFixed(1) + ',' + (topY + 0.5).toFixed(1);
-      d2 += ' Q' + (x + hw2 * 0.55).toFixed(1) + ',' + (topY + th * 0.2).toFixed(1) + ' ' + (x + hw2).toFixed(1) + ',' + yb2.toFixed(1);
-      for (var k = 1; k <= sc; k++) {
-        var xj2 = x + hw2 - k * (2 * hw2 / sc);
-        var xm2 = xj2 + hw2 / sc;
-        d2 += ' Q' + xm2.toFixed(1) + ',' + (yb2 + hw2 * 0.14).toFixed(1) + ' ' + xj2.toFixed(1) + ',' + yb2.toFixed(1);
-      }
-      d2 += ' Q' + (x - hw2 * 0.55).toFixed(1) + ',' + (topY + th * 0.2).toFixed(1) + ' ' + x.toFixed(1) + ',' + (topY + 0.5).toFixed(1) + ' Z';
-      s += '<path d="' + d2 + '" fill="' + snowCol + '" opacity="' + snowOp + '"/>';
+      // снег лежит только на верхних кромках ветвей: слева густо, справа тонко
+      var eL = 'M' + x.toFixed(1) + ',' + (topY + 0.4).toFixed(1) +
+        ' Q' + (x - hw * 0.34).toFixed(1) + ',' + (topY + th * 0.42).toFixed(1) +
+        ' ' + (x - hw * 0.96).toFixed(1) + ',' + (yb + droop * 0.7).toFixed(1);
+      var eR = 'M' + x.toFixed(1) + ',' + (topY + 0.4).toFixed(1) +
+        ' Q' + (x + hw * 0.34).toFixed(1) + ',' + (topY + th * 0.42).toFixed(1) +
+        ' ' + (x + hw * 0.96).toFixed(1) + ',' + (yb + droop * 0.7).toFixed(1);
+      s += '<path d="' + eL + '" fill="none" stroke="' + snowCol + '" stroke-width="' + (h > 70 ? 2.6 : 1.5) +
+        '" stroke-opacity="' + snowOp.toFixed(2) + '" stroke-linecap="round"/>';
+      s += '<path d="' + eR + '" fill="none" stroke="' + snowCol + '" stroke-width="' + (h > 70 ? 1.3 : 0.8) +
+        '" stroke-opacity="' + (snowOp * 0.45).toFixed(2) + '" stroke-linecap="round"/>';
     }
+    // у основания: наметённый ветром вал и мягкая тень под деревом
+    s += '<path d="M' + (x - w * 1.3).toFixed(1) + ',' + gy.toFixed(1) + ' q' + (w * 0.9).toFixed(1) + ',-' +
+      (w * 0.55).toFixed(1) + ' ' + (w * 1.8).toFixed(1) + ',0 z" fill="#d7e6f4" opacity="' + (snowOp * 0.75).toFixed(2) + '"/>';
+    s += '<ellipse cx="' + (x + w * 0.9).toFixed(1) + '" cy="' + (gy + 2).toFixed(1) + '" rx="' + (w * 1.5).toFixed(1) +
+      '" ry="3.2" fill="#08112a" fill-opacity=".45"/>';
     return s;
   }
 
@@ -85,7 +90,7 @@
       if (rnd() > near) continue;
       var gy = rr(300, 314);
       var h = rr(20, 54) * (gy > 306 ? 1.12 : 0.9);
-      s += fir(x, gy, h, h * rr(0.24, 0.3), h > 40 ? 5 : 4, '#01020c', '#3f5c88', 0.3);
+      s += fir(x, gy, h, h * rr(0.24, 0.3), h > 40 ? 5 : 4, '#01020c', '#3f5c88', 0.24);
     }
     return s;
   }
@@ -101,7 +106,7 @@
     var s = '';
     list.forEach(function (t) {
       s += fir(t.x, t.gy, t.h, t.h * rr(0.22, 0.28), t.h > 100 ? 6 : 5,
-        '#010209', '#8bb0d6', 0.44);
+        '#010209', '#8bb0d6', 0.34);
     });
     return s;
   }
@@ -132,6 +137,9 @@
         ' L' + (x + w).toFixed(1) + ',' + gy.toFixed(1) + ' Z';
       s += '<g transform="rotate(' + lean.toFixed(2) + ' ' + (x + w / 2).toFixed(1) + ' ' + gy.toFixed(1) + ')">';
       s += '<path d="' + d + '" fill="' + dark + '"/>';
+      // лунный блик: тонкая светлая кромка с левой стороны горбыля
+      s += '<path d="M' + x.toFixed(1) + ',' + (gy - 1).toFixed(1) + ' L' + x.toFixed(1) + ',' +
+        (top + w * 0.6).toFixed(1) + '" stroke="#c8dcf0" stroke-opacity=".2" stroke-width="1.1" fill="none"/>';
       s += '<path d="M' + (x + w * 0.32).toFixed(1) + ',' + (top + w * 1.1).toFixed(1) + ' L' +
         (x + w * 0.32).toFixed(1) + ',' + (gy - 2).toFixed(1) + '" stroke="#101a38" stroke-opacity=".45" stroke-width="1.1" fill="none"/>';
       s += '<path d="M' + (x - 1).toFixed(1) + ',' + (top + w * 0.52).toFixed(1) + ' Q' + (x + w * 0.42).toFixed(1) + ',' +
@@ -194,6 +202,41 @@
       var bx = rr(-560, 1560), by = rr(430, 700);
       s += '<ellipse cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" rx="' + rr(2, 5).toFixed(1) +
         '" ry="' + rr(0.8, 1.6).toFixed(1) + '" fill="#f2f8ff" fill-opacity="' + rr(0.12, 0.3).toFixed(2) + '"/>';
+    }
+    // састриги: ветер нарезал снег волнами — гребень светлый, подбой теневой
+    for (var t = 0; t < 34; t++) {
+      var rx0 = rr(-560, 1520), ry0 = rr(560, 800), ln = rr(24, 78), up = rr(2.6, 6.2);
+      s += '<path d="M' + rx0.toFixed(1) + ',' + ry0.toFixed(1) + ' q' + (ln / 2).toFixed(1) + ',-' + up.toFixed(1) +
+        ' ' + ln.toFixed(1) + ',0.4 q-' + (ln / 2).toFixed(1) + ',' + (up * 0.55).toFixed(1) + ' -' + ln.toFixed(1) +
+        ',-0.6 z" fill="#f4f9ff" fill-opacity="' + rr(0.13, 0.28).toFixed(2) + '"/>';
+      s += '<path d="M' + (rx0 + ln).toFixed(1) + ',' + (ry0 + 1).toFixed(1) + ' q' + (ln * 0.45).toFixed(1) + ',' +
+        rr(2, 4.4).toFixed(1) + ' ' + (ln * 0.9).toFixed(1) + ',' + rr(1, 3).toFixed(1) + ' q-' + (ln * 0.5).toFixed(1) +
+        ',' + rr(1, 3).toFixed(1) + ' -' + (ln * 0.9).toFixed(1) + ',-1.4 z" fill="#2c4f86" fill-opacity="' +
+        rr(0.12, 0.24).toFixed(2) + '"/>';
+    }
+    // снежные валы, наметённые у оснований горбылей
+    frontPlanks.forEach(function (p) {
+      s += '<path d="M' + (p.cx - p.w * 0.6).toFixed(1) + ',' + (p.gy + 3).toFixed(1) + ' q' + (p.w * 1.2).toFixed(1) +
+        ',-' + rr(2.4, 5).toFixed(1) + ' ' + (p.w * 2.4).toFixed(1) + ',0 q-' + (p.w * 1.2).toFixed(1) + ',' +
+        rr(1.4, 3).toFixed(1) + ' -' + (p.w * 2.4).toFixed(1) + ',0 z" fill="#e8f2fb" fill-opacity="' +
+        rr(0.24, 0.45).toFixed(2) + '"/>';
+    });
+    // крупные снежные дюны: гребень освещён луной, подветренная сторона в тени
+    for (var dd = 0; dd < 14; dd++) {
+      var dx = rr(-560, 1500), dy = rr(540, 790), dl = rr(120, 320), dh = rr(9, 26);
+      s += '<path d="M' + dx.toFixed(0) + ',' + dy.toFixed(0) + ' q' + (dl / 2).toFixed(0) + ',-' + dh.toFixed(0) +
+        ' ' + dl.toFixed(0) + ',' + (dh * 0.2).toFixed(0) + ' q-' + (dl / 2).toFixed(0) + ',' + (dh * 0.6).toFixed(0) +
+        ' -' + dl.toFixed(0) + ',' + (-dh * 0.2).toFixed(0) + ' z" fill="#f2f8ff" fill-opacity="' + rr(0.07, 0.16).toFixed(2) + '"/>';
+      s += '<path d="M' + (dx + dl).toFixed(0) + ',' + (dy + 2).toFixed(0) + ' q' + (dl * 0.35).toFixed(0) + ',' +
+        (dh * 0.5).toFixed(0) + ' ' + (dl * 0.7).toFixed(0) + ',' + (dh * 0.3).toFixed(0) + ' q-' + (dl * 0.4).toFixed(0) +
+        ',' + (dh * 0.3).toFixed(0) + ' -' + (dl * 0.7).toFixed(0) + ',-' + (dh * 0.2).toFixed(0) + ' z" fill="#27477f" fill-opacity="' +
+        rr(0.1, 0.22).toFixed(2) + '"/>';
+    }
+    // блики: отдельные кристалики ловят лунный свет и вспыхивают
+    for (var gi = 0; gi < 70; gi++) {
+      s += '<circle class="glint" cx="' + rr(-560, 1560).toFixed(1) + '" cy="' + rr(520, 820).toFixed(1) +
+        '" r="' + rr(0.6, 1.4).toFixed(2) + '" fill="#f7fcff" style="--d:' + rr(5, 12).toFixed(1) + 's;animation-delay:' +
+        (-rr(0, 12)).toFixed(1) + 's"/>';
     }
     return s;
   }
@@ -382,6 +425,13 @@
     view = { vx: vx, vy: vy, vw: vw, vh: vh };
     sceneEl.setAttribute('viewBox', [vx.toFixed(1), vy.toFixed(1), vw.toFixed(1), vh.toFixed(1)].join(' '));
 
+    // луна всегда в кадре: вверху слева — оттуда и идёт свет
+    var moon = document.getElementById('moon');
+    if (moon) {
+      var mx = vx + vw * 0.13, my = vy + vh * 0.12;
+      moon.setAttribute('transform', 'translate(' + (mx - 212).toFixed(1) + ',' + (my - 86).toFixed(1) + ')');
+    }
+
     // ветка всегда привязана к правому верхнему углу видимого кадра:
     // ни зеркал, ни обрезанных половин, ни «облаков» по углам
     if (branchAnchor) {
@@ -393,7 +443,7 @@
 
   /* ---------------- снег ---------------- */
 
-  var specks = [], flakes = [], bokeh = [], fogs = [], sparkles = [];
+  var specks = [], flakes = [], bokeh = [], fogs = [], drifts = [], sparkles = [];
   var gust = 0, blizzard = 0;
   var pointer = { x: -999, y: -999 };
 
@@ -415,6 +465,8 @@
     return { x: Math.random() * W, y: seed ? Math.random() * H : -14 - Math.random() * H * 0.5,
       z: z, r: 0.9 + z * 3.2, vy: 0.3 + z * 1.9, sway: 6 + Math.random() * 26,
       ph: Math.random() * 6.28, op: 0.3 + z * 0.62, stretch: 0.5 + z * 1.1,
+      rot: Math.random() * 6.283, spin: (Math.random() - 0.5) * 0.05,
+      crystal: z > 0.66,
       tw: Math.random() < 0.3, twph: Math.random() * 6.28 };
   }
   function makeBokeh(seed) {
@@ -427,6 +479,12 @@
     return { x: Math.random() * W, y: H * (0.45 + Math.random() * 0.5),
       rx: 140 + Math.random() * 260, ry: 26 + Math.random() * 60,
       vx: 0.25 + Math.random() * 0.55, op: 0.02 + Math.random() * 0.05, ph: Math.random() * 6.28 };
+  }
+  // низовой перенос снега: ветер сносит снежную мозаику вдоль земли
+  function makeDrift() {
+    return { x: Math.random() * W, y: H * (0.62 + Math.random() * 0.34),
+      rx: 110 + Math.random() * 240, ry: 10 + Math.random() * 26,
+      vx: 0.5 + Math.random() * 1.3, op: 0.03 + Math.random() * 0.06, ph: Math.random() * 6.28 };
   }
   function fill(arr, want, make) {
     while (arr.length < want) arr.push(make(true));
@@ -448,6 +506,7 @@
     fill(flakes, c[1], makeFlake);
     fill(bokeh, c[2], makeBokeh);
     fill(fogs, c[3], makeFog);
+    fill(drifts, c[3] + 3, makeDrift);
   }
 
   function addSparkle(x, y, n, power) {
@@ -487,6 +546,8 @@
 
     ctx2d.save();
     ctx2d.globalCompositeOperation = 'lighter';
+    // мягкие края занавеса: без размытия полосы читаются как линейки
+    try { if (typeof ctx2d.filter === 'string') ctx2d.filter = 'blur(5px)'; } catch (e) {}
     var rays = 15;
     for (var i = 0; i < rays; i++) {
       var u = i / (rays - 1);
@@ -714,6 +775,27 @@
       ctx2d.restore();
     }
 
+    // низовой снег: широкие низкие полосы, которые несёт ветер
+    for (var d3 = 0; d3 < drifts.length; d3++) {
+      var dr = drifts[d3];
+      dr.ph += 0.006 * dt;
+      dr.x += (dr.vx * (1 + blizzard * 2) + wind * 0.6) * dt;
+      dr.y += Math.sin(dr.ph) * 0.25 * dt;
+      if (dr.x - dr.rx > W) { dr.x = -dr.rx; dr.y = H * (0.62 + Math.random() * 0.34); }
+      var dg = ctx2d.createRadialGradient(dr.x, dr.y, 0, dr.x, dr.y, dr.rx);
+      dg.addColorStop(0, 'rgba(214,232,248,' + (dr.op * (1 + blizzard * 1.6)).toFixed(3) + ')');
+      dg.addColorStop(1, 'rgba(214,232,248,0)');
+      ctx2d.save();
+      ctx2d.translate(dr.x, dr.y);
+      ctx2d.scale(1, dr.ry / dr.rx);
+      ctx2d.translate(-dr.x, -dr.y);
+      ctx2d.fillStyle = dg;
+      ctx2d.beginPath();
+      ctx2d.arc(dr.x, dr.y, dr.rx, 0, 6.283);
+      ctx2d.fill();
+      ctx2d.restore();
+    }
+
     for (var i = 0; i < specks.length; i++) {
       var p2 = specks[i];
       p2.ph += 0.01 * dt;
@@ -755,13 +837,37 @@
       if (f2.tw) alpha *= 0.65 + 0.35 * Math.sin(f2.twph);
 
       ctx2d.globalAlpha = alpha;
-      ctx2d.fillStyle = f2.z > 0.72 ? '#f4f9ff' : '#d8e6f6';
+      f2.rot += f2.spin * dt;
       ctx2d.save();
       ctx2d.translate(f2.x, f2.y);
-      ctx2d.rotate(ang);
-      ctx2d.beginPath();
-      ctx2d.ellipse(0, 0, f2.r * (1 + Math.min(0.18, f2.stretch * 0.08)), f2.r * 0.95, 0, 0, 6.283);
-      ctx2d.fill();
+      if (f2.crystal && blizzard < 0.5) {
+        // настоящая снежинка: шесть лучей, кружится в воздухе
+        ctx2d.rotate(f2.rot);
+        ctx2d.fillStyle = '#f6faff';
+        ctx2d.beginPath();
+        ctx2d.arc(0, 0, f2.r * 0.4, 0, 6.283);
+        ctx2d.fill();
+        ctx2d.strokeStyle = 'rgba(246,252,255,.9)';
+        ctx2d.lineWidth = Math.max(0.5, f2.r * 0.28);
+        for (var arm = 0; arm < 6; arm++) {
+          var a2 = arm * 1.0472;
+          var ex = Math.cos(a2) * f2.r, ey = Math.sin(a2) * f2.r;
+          ctx2d.beginPath();
+          ctx2d.moveTo(0, 0);
+          ctx2d.lineTo(ex, ey);
+          ctx2d.stroke();
+          ctx2d.beginPath();
+          ctx2d.moveTo(ex * 0.55, ey * 0.55);
+          ctx2d.lineTo(Math.cos(a2 + 0.9) * f2.r * 0.8, Math.sin(a2 + 0.9) * f2.r * 0.8);
+          ctx2d.stroke();
+        }
+      } else {
+        ctx2d.rotate(ang);
+        ctx2d.fillStyle = f2.z > 0.5 ? '#e7f1fb' : '#c7d7e9';
+        ctx2d.beginPath();
+        ctx2d.ellipse(0, 0, f2.r * (1 + Math.min(0.18, f2.stretch * 0.08)), f2.r * 0.95, 0, 0, 6.283);
+        ctx2d.fill();
+      }
       ctx2d.restore();
     }
 
