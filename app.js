@@ -37,8 +37,16 @@
 
   function fir(x, gy, h, w, tiers, dark, snowCol, snowOp) {
     var s = '';
-    s += '<rect x="' + (x - w * 0.05).toFixed(1) + '" y="' + (gy - h * 0.13).toFixed(1) +
-      '" width="' + (w * 0.1).toFixed(1) + '" height="' + (h * 0.15).toFixed(1) + '" fill="' + dark + '"/>';
+    // ствол: сужается кверху, лунный блик по левой кромке
+    var tw = w * 0.1;
+    var trunkTop = gy - h * 0.13;
+    s += '<path d="M' + (x - tw * 0.5).toFixed(1) + ',' + (gy + h * 0.02).toFixed(1) +
+      ' L' + (x - tw * 0.3).toFixed(1) + ',' + trunkTop.toFixed(1) +
+      ' L' + (x + tw * 0.3).toFixed(1) + ',' + trunkTop.toFixed(1) +
+      ' L' + (x + tw * 0.5).toFixed(1) + ',' + (gy + h * 0.02).toFixed(1) + ' Z" fill="' + dark + '"/>';
+    // лунный блик: тонкая светлая кромка по стволу слева
+    s += '<path d="M' + (x - tw * 0.5).toFixed(1) + ',' + (gy + h * 0.02).toFixed(1) +
+      ' L' + (x - tw * 0.3).toFixed(1) + ',' + trunkTop.toFixed(1) + '" stroke="#c8dcf0" stroke-opacity=".18" stroke-width="1" fill="none"/>';
     for (var i = 0; i < tiers; i++) {
       var f1 = (i + 1) / tiers;
       var topY = gy - h + h * 0.86 * (i / tiers);
@@ -72,12 +80,43 @@
         '" stroke-opacity="' + snowOp.toFixed(2) + '" stroke-linecap="round"/>';
       s += '<path d="' + eR + '" fill="none" stroke="' + snowCol + '" stroke-width="' + (h > 70 ? 1.3 : 0.8) +
         '" stroke-opacity="' + (snowOp * 0.45).toFixed(2) + '" stroke-linecap="round"/>';
+
+      // комья снега в изогнутых кромках ветвей: слева густо, справа тонко
+      var clumpLx = x - hw * 0.34;
+      var clumpLy = topY + th * 0.42;
+      s += '<ellipse cx="' + clumpLx.toFixed(1) + '" cy="' + clumpLy.toFixed(1) + '" rx="' + (hw * 0.1).toFixed(1) +
+        '" ry="' + (th * 0.07).toFixed(1) + '" fill="' + snowCol + '" fill-opacity="' + (snowOp * 0.6).toFixed(2) + '"/>';
+      var clumpRx = x + hw * 0.34;
+      var clumpRy = topY + th * 0.42;
+      s += '<ellipse cx="' + clumpRx.toFixed(1) + '" cy="' + clumpRy.toFixed(1) + '" rx="' + (hw * 0.06).toFixed(1) +
+        '" ry="' + (th * 0.04).toFixed(1) + '" fill="' + snowCol + '" fill-opacity="' + (snowOp * 0.3).toFixed(2) + '"/>';
+
+      // лунный блик: тонкая светлая кромка по левой кромке ветвя
+      s += '<path d="M' + x.toFixed(1) + ',' + (topY + 0.4).toFixed(1) +
+        ' Q' + (x - hw * 0.34).toFixed(1) + ',' + (topY + th * 0.42).toFixed(1) +
+        ' ' + (x - hw * 0.96).toFixed(1) + ',' + (yb + droop * 0.7).toFixed(1) + '" stroke="#dcebf8" stroke-opacity=".12" stroke-width=".8" fill="none" stroke-linecap="round"/>';
+
+      // кристалики на верхних кромках: ловят лунный свет и вспыхивают (только для больших елей)
+      if (h > 70) {
+        var tipX = x - hw * 0.96;
+        var tipY = yb + droop * 0.7;
+        s += '<circle class="glint" cx="' + tipX.toFixed(1) + '" cy="' + tipY.toFixed(1) +
+          '" r="' + rr(0.6, 1.2).toFixed(2) + '" fill="#f7fcff" style="--d:' + rr(5, 12).toFixed(1) + 's;animation-delay:' +
+          (-rr(0, 12)).toFixed(1) + 's"/>';
+      }
     }
     // у основания: наметённый ветром вал и мягкая тень под деревом
     s += '<path d="M' + (x - w * 1.3).toFixed(1) + ',' + gy.toFixed(1) + ' q' + (w * 0.9).toFixed(1) + ',-' +
       (w * 0.55).toFixed(1) + ' ' + (w * 1.8).toFixed(1) + ',0 z" fill="#d7e6f4" opacity="' + (snowOp * 0.75).toFixed(2) + '"/>';
     s += '<ellipse cx="' + (x + w * 0.9).toFixed(1) + '" cy="' + (gy + 2).toFixed(1) + '" rx="' + (w * 1.5).toFixed(1) +
       '" ry="3.2" fill="#08112a" fill-opacity=".45"/>';
+    // неровные снежные комья у основания: несколько мелких эллипсов
+    for (var k = 0; k < 3; k++) {
+      var bx = x + rr(-w * 0.8, w * 0.8);
+      var by = gy + rr(1, 4);
+      s += '<ellipse cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" rx="' + rr(3, 7).toFixed(1) +
+        '" ry="' + rr(1.2, 2.4).toFixed(1) + '" fill="' + snowCol + '" fill-opacity="' + rr(0.15, 0.3).toFixed(2) + '"/>';
+    }
     return s;
   }
 
